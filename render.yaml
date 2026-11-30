@@ -27,5 +27,3 @@ services:
         sync: false
       - key: DISCORD_INVITE
         sync: false
-      - key: CS2_SERVER_IP
-        sync: false

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}POLARI{% endblock %}</title>
-<meta name="description" content="POLARI — Discord-сервер с характером. Магазин ролей и проект в CS 2.">
+<meta name="description" content="POLARI — Discord-сервер с характером. Магазин ролей.">
 <link rel="stylesheet" href="/static/fonts.css">
 <link rel="stylesheet" href="/static/site.css">
 </head>
@@ -14,7 +14,6 @@
   <nav class="nav">
     <a href="/" class="{{ 'on' if path == '/' }}">Главная</a>
     <a href="/shop" class="{{ 'on' if path.startswith('/shop') }}">Магазин</a>
-    <a href="/cs2" class="nav-cs2">Проект в CS 2 <span>→</span></a>
   </nav>
   <div class="account">
     {% if user %}
@@ -27,7 +26,7 @@
 <main>{% block content %}{% endblock %}</main>
 <footer class="footer">
   <span>❄ POLARI · {{ members }} участников</span>
-  <span>{% if invite %}<a href="{{ invite }}">Discord-сервер</a> · {% endif %}<a href="/cs2">Проект в CS 2</a></span>
+  <span>{% if invite %}<a href="{{ invite }}">Discord-сервер</a>{% endif %}</span>
 </footer>
 </body>
 </html>

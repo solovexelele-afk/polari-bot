@@ -166,9 +166,6 @@ class ShopCog(commands.Cog):
         if not item or not member:
             await interaction.followup.send(embed=style.error("Товар или покупатель больше не найдены."), ephemeral=True)
             return
-        if item.kind == "cs2":
-            await self._confirm_cs2(interaction, order, member, note)
-            return
         created_role: discord.Role | None = None
         try:
             if item.custom:
@@ -220,26 +217,6 @@ class ShopCog(commands.Cog):
                                                   f"Заказ **#{order['id']}** ({order['item_name']}) на **{guild.name}** оплачен."))
         except discord.HTTPException:
             pass
-
-    async def _confirm_cs2(self, interaction: discord.Interaction, order, member: discord.Member, note: str) -> None:
-        """Привилегия CS 2 выдаётся на игровом сервере сотрудником; бот фиксирует оплату и срок."""
-        item = SHOP_BY_ID[order["item_id"]]
-        expires = (datetime.now(timezone.utc) + timedelta(days=item.period_days)).isoformat(timespec="seconds") \
-            if item.period_days else None
-        await self.bot.db.execute("UPDATE orders SET status='paid', handled_by=?, expires_at=?, updated_at=? WHERE id=?",
-                                  (interaction.user.id, expires, now_iso(), order["id"]))
-        await self.bot.db.execute("INSERT INTO payments (order_id,action,staff_id,note,created_at) VALUES (?,?,?,?,?)",
-                                  (order["id"], "confirmed", interaction.user.id, redact(note), now_iso()))
-        await interaction.channel.send(embed=style.success("Оплата подтверждена", (  # type: ignore[union-attr]
-            f"{member.mention}, спасибо! Привилегия **{order['item_name']}** будет выдана на сервере CS 2 "
-            f"для **{order['extra'] or 'указанного аккаунта'}**"
-            + (f" до {style.ts(expires, 'D')}." if expires else ".")
-            + f"\n{interaction.user.mention}, выдайте привилегию на игровом сервере и закройте тикет.")))
-        await self.bot.logs.send(interaction.guild, "payment", style.log_embed(  # type: ignore[arg-type]
-            "Оплата подтверждена (CS 2)", color=style.Colors.SUCCESS, emoji="🎮", fields=[
-                ("Заказ", f"#{order['id']}"), ("Покупатель", member.mention), ("Товар", order["item_name"]),
-                ("Сумма", f"{order['price']} {CURRENCY}"), ("SteamID", order["extra"] or "—"),
-                ("Подтвердил", interaction.user.mention), ("Комментарий", redact(note) or "—")]))
 
     async def set_order_status(self, interaction: discord.Interaction, order, status: str, action: str,
                                reason: str) -> None:

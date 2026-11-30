@@ -1,4 +1,4 @@
-{% extends platform ~ "/base.html" %}
+{% extends "polari/base.html" %}
 {% block title %}Заказ #{{ order_id }}{% endblock %}
 {% block content %}
 <section class="page-head center">
@@ -6,7 +6,7 @@
   <h1>{{ item.emoji }} {{ item.name }} — заказ создан</h1>
   <p class="lead">Мы открыли для вас приватный тикет в Discord. Сотрудник магазина напишет туда,
     согласует оплату ({{ item.price }} {{ currency }}) и после подтверждения
-    {% if item.kind == "cs2" %}выдаст привилегию на сервере CS 2{% else %}бот сам выдаст роль{% endif %}.</p>
+    бот сам выдаст роль.</p>
   <a class="btn" href="{{ ticket_url }}">Открыть тикет в Discord</a>
   <p class="note">Не переводите деньги никому вне этого тикета.</p>
 </section>

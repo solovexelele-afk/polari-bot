@@ -1,5 +1,4 @@
-/* POLARI: две платформы на одном сайте.
-   .polari — ледяная, тёмно-синяя; .cs2 — графит и сигнальный оранжевый. */
+/* POLARI */
 :root { --radius: 14px; --gutter: clamp(16px, 4vw, 48px); --max: 1180px; }
 body.polari {
   --bg: #060a14; --bg2: #0b1224; --card: #0f1930; --line: #1d2a47; --text: #e6eefc; --muted: #8ea0c3;
@@ -7,13 +6,6 @@ body.polari {
   --display: "Unbounded", sans-serif;
   background: radial-gradient(1200px 600px at 80% -10%, #12306b55, transparent 60%),
               radial-gradient(900px 500px at -10% 20%, #0c4a6e44, transparent 60%), var(--bg);
-}
-body.cs2 {
-  --bg: #0c0d10; --bg2: #14161b; --card: #171a20; --line: #262a33; --text: #eceef2; --muted: #9a9fab;
-  --accent: #c6f432; --accent2: #e2ff7a; --accent-ink: #111700;
-  --display: "Exo 2", sans-serif;
-  --radius: 2px;
-  background: radial-gradient(900px 420px at 85% -5%, #c6f43214, transparent 70%), var(--bg);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -26,8 +18,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.15; m
 h1 { font-size: clamp(30px, 5vw, 54px); }
 h2 { font-size: clamp(20px, 2.4vw, 26px); }
 h3 { font-size: 18px; }
-body.cs2 h1, body.cs2 h2 { font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .01em; }
-body.cs2 h3, body.cs2 .brand { font-weight: 800; }
 p { margin: 0 0 1em; }
 code, kbd { font-family: ui-monospace, Consolas, monospace; background: var(--bg2); border: 1px solid var(--line);
   padding: 1px 6px; border-radius: 6px; font-size: .9em; }
@@ -45,18 +35,14 @@ code, kbd { font-family: ui-monospace, Consolas, monospace; background: var(--bg
 .tag { background: var(--accent); color: var(--accent-ink); font-size: 13px; padding: 2px 8px; border-radius: 4px; }
 .nav { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
 .nav a { color: var(--muted); padding: 8px 12px; border-radius: 999px; font-weight: 600; font-size: 15px; }
-body.cs2 .nav a { border-radius: 4px; }
 .nav a:hover { color: var(--text); text-decoration: none; background: var(--bg2); }
 .nav a.on { color: var(--text); background: var(--card); }
-.nav-cs2 { border: 1px solid var(--line); }
-.nav-cs2 span { color: #c6f432; }
 .account { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
 .account img { width: 32px; height: 32px; border-radius: 50%; }
 
 /* кнопки */
 .btn, .ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer;
   font: 700 15px "Manrope", sans-serif; padding: 12px 22px; border-radius: 999px; transition: transform .15s, background .15s; }
-body.cs2 .btn, body.cs2 .ghost { border-radius: 4px; text-transform: uppercase; letter-spacing: .04em; font-size: 14px; }
 .btn { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--accent-ink); }
 .ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
 .btn:hover, .ghost:hover { transform: translateY(-1px); text-decoration: none; }
@@ -65,15 +51,6 @@ body.cs2 .btn, body.cs2 .ghost { border-radius: 4px; text-transform: uppercase; 
 .sm { padding: 7px 14px; font-size: 13px; }
 .link { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; padding: 0; }
 .danger { color: #ff7b7b !important; }
-
-/* CS 2: тактический стиль — срезанные углы, акцентная полоса */
-body.cs2 .btn, body.cs2 .ghost, body.cs2 .tag { border-radius: 0;
-  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
-body.cs2 .btn { background: var(--accent); }
-body.cs2 .card, body.cs2 .forum-row { border-left: 3px solid var(--accent); }
-body.cs2 .nav a { border-radius: 0; text-transform: uppercase; font-size: 13px; letter-spacing: .06em; }
-body.cs2 .nav a.on { background: none; box-shadow: inset 0 -2px 0 var(--accent); }
-body.cs2 .cs-hero h1 { font-size: clamp(36px, 7vw, 84px); line-height: .98; }
 
 /* главная */
 .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; padding: 64px 0 40px; }
@@ -86,8 +63,6 @@ body.cs2 .cs-hero h1 { font-size: clamp(36px, 7vw, 84px); line-height: .98; }
 .stats { display: flex; gap: 32px; margin: 28px 0 0; flex-wrap: wrap; }
 .stats dt { font-family: var(--display); font-size: 28px; }
 .stats dd { margin: 0; color: var(--muted); font-size: 14px; }
-.cs-hero { grid-template-columns: 1fr; padding: 72px 0 48px; border-bottom: 1px solid var(--line); margin-bottom: 32px;
-  background: repeating-linear-gradient(135deg, transparent 0 22px, #ffffff05 22px 23px); }
 .ip { color: var(--muted); }
 
 /* блоки и карточки */
@@ -113,16 +88,8 @@ label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(-
 input, textarea { width: 100%; background: var(--bg2); color: var(--text); border: 1px solid var(--line);
   border-radius: 10px; padding: 11px 13px; font: 15px "Manrope", sans-serif; }
 input[type=color] { height: 42px; padding: 4px; }
-body.cs2 input, body.cs2 textarea { border-radius: 4px; }
 .steps { padding-left: 20px; }
 .steps li { margin-bottom: 8px; }
-.cs2-teaser { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 36px;
-  border-radius: var(--radius); color: #eceef2; border: 1px solid #2c3a14;
-  background: linear-gradient(120deg, #10130c, #19220b 60%, #26340d); }
-.cs2-teaser:hover { text-decoration: none; transform: translateY(-2px); }
-.cs2-teaser .eyebrow { color: #c6f432; }
-.cs2-teaser h2 { font-family: "Exo 2", sans-serif; font-weight: 800; font-style: italic; }
-.cs2-teaser p { color: #b9c4a4; margin: 0; }
 .arrow { font-size: 40px; color: #c6f432; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .grid-2 .card h2 { font-size: 20px; }
@@ -167,6 +134,5 @@ body.cs2 input, body.cs2 textarea { border-radius: 4px; }
   .post { grid-template-columns: 1fr; }
   .post aside { border: 0; padding: 0; grid-auto-flow: column; justify-content: start; }
   .account span { display: none; }
-  .cs2-teaser { padding: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
