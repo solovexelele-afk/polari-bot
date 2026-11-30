@@ -26,6 +26,9 @@ class Settings:
     log_dir: Path = BASE_DIR / "data" / "logs"
     banner_path: Path = BASE_DIR / "assets" / "banners" / "polari_banner.png"
     brand: str = "POLARI"
+    # Реквизиты для перевода на карту (заполняются только в .env / Render)
+    pay_card: str = os.getenv("PAY_CARD", "")
+    pay_holder: str = os.getenv("PAY_HOLDER", "")
 
     # Лимиты и антиспам
     max_open_tickets: int = _int("MAX_OPEN_TICKETS", 2)

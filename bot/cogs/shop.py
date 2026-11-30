@@ -24,6 +24,7 @@ class OrderError(Exception):
     """Заказ не создан — текст можно показать покупателю."""
 from bot.utils.checks import ensure, require
 from bot.utils.helpers import parse_color, redact
+from config import settings
 
 if TYPE_CHECKING:
     from bot.core import PolariBot
@@ -131,7 +132,7 @@ class ShopCog(commands.Cog):
                     custom_color: str | None) -> discord.Embed:
         embed = style.base(f"Заказ #{order_id}", (
             f"{member.mention}, спасибо за интерес к магазину POLARI!\n"
-            "Сотрудник магазина скоро свяжется с вами здесь и согласует оплату.\n"
+            "Сотрудник магазина проверит оплату или согласует её с вами здесь.\n"
             "> ⚠️ Оплата подтверждается **только** сотрудником магазина в этом тикете."),
             color=style.Colors.SECONDARY, emoji="💎")
         embed.add_field(name="Товар", value=f"{item.emoji} **{item.name}**")
@@ -143,6 +144,11 @@ class ShopCog(commands.Cog):
         embed.add_field(name="Покупатель", inline=False, value=(
             f"{member.mention} · `{member.id}`\nАккаунт создан {style.ts(member.created_at, 'R')} · "
             f"на сервере с {style.ts(member.joined_at, 'R') if member.joined_at else '—'}"))
+        if settings.pay_card:
+            holder = f"\nПолучатель: {settings.pay_holder}" if settings.pay_holder else ""
+            embed.add_field(name="💳 Оплата на карту", inline=False, value=(
+                f"`{settings.pay_card}`{holder}\nПереведите **{item.price} {CURRENCY}** и пришлите сюда чек. "
+                f"В комментарии к переводу ничего писать не нужно."))
         embed.set_thumbnail(url=member.display_avatar.url)
         return embed
 

@@ -1,15 +1,16 @@
 """Рейтинг POLARI: опыт за чат и голос, уровни, валюта «Вафли» и топ участников.
 
-* Чат: 15–25 опыта за сообщение, не чаще раза в минуту (защита от фарма флудом).
-* Голос: 10 опыта и 60 секунд за каждую минуту в канале, где есть хотя бы ещё один человек
+* Чат: 10–15 опыта за сообщение, не чаще раза в минуту (защита от фарма флудом).
+* Голос: 5 опыта и 60 секунд за каждую минуту в канале, где есть хотя бы ещё один человек
   и участник не заглушил звук себе (AFK-фарм в одиночку не засчитывается).
-* Новый уровень: +10 🧇 × номер уровня и поздравление.
+* Новый уровень: +7 🧇 × номер уровня и поздравление.
 """
 from __future__ import annotations
 
 import logging
 import random
 import time
+from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING
 
 import discord
@@ -23,9 +24,11 @@ if TYPE_CHECKING:
 
 log = logging.getLogger("polari.levels")
 WAFFLE = "🧇"
-MSG_XP = (15, 25)
+MSG_XP = (10, 15)
 MSG_COOLDOWN = 60
-VOICE_XP_PER_MIN = 10
+VOICE_XP_PER_MIN = 5
+VIP_WAFFLES = 10_000
+VIP_DAYS = 30
 PAGE_SIZE = 10
 SORTS = {
     "xp": ("Опыт", "🏆", "xp DESC", "опыту"),
@@ -37,7 +40,7 @@ SORTS = {
 
 def xp_for_level(level: int) -> int:
     """Опыт, нужный для перехода с уровня level на level+1."""
-    return 5 * level * level + 50 * level + 100
+    return 2 * (5 * level * level + 50 * level + 100)
 
 
 def level_from_xp(xp: int) -> tuple[int, int, int]:
@@ -141,7 +144,7 @@ class LevelsCog(commands.Cog):
         new_level = level_from_xp(row["xp"])[0]
         if new_level <= row["level"]:
             return
-        reward = sum(10 * lvl for lvl in range(row["level"] + 1, new_level + 1))
+        reward = sum(7 * lvl for lvl in range(row["level"] + 1, new_level + 1))
         await db.execute("UPDATE levels SET level=?, waffles=waffles+? WHERE guild_id=? AND user_id=?",
                          (new_level, reward, member.guild.id, member.id))
         target = await self.bot.registry.text(member.guild, "leaderboard") \
@@ -251,6 +254,46 @@ class LevelsCog(commands.Cog):
                          "DO UPDATE SET waffles=waffles+excluded.waffles", (interaction.guild_id, user.id, amount))
         await interaction.response.send_message(embed=style.success(
             "Перевод вафель", f"{interaction.user.mention} → {user.mention}: **{amount} {WAFFLE}**"))
+
+    @app_commands.command(name="vip_buy", description=f"VIP на {VIP_DAYS} дней за {VIP_WAFFLES} вафель")
+    @app_commands.guild_only()
+    @app_commands.checks.cooldown(1, 30)
+    async def vip_buy(self, interaction: discord.Interaction) -> None:
+        if not await self.in_flood(interaction):
+            return
+        await interaction.response.defer(ephemeral=True)
+        member, guild, db = interaction.user, interaction.guild, self.bot.db
+        assert isinstance(member, discord.Member) and guild
+        role = await self.bot.registry.role(guild, "vip")
+        row = await self.stats(guild.id, member.id)
+        have = row["waffles"] if row else 0
+        error = None
+        if not role or role >= guild.me.top_role:
+            error = "Роль VIP не настроена или стоит выше роли бота."
+        elif role in member.roles:
+            error = "У вас уже есть VIP."
+        elif have < VIP_WAFFLES:
+            error = f"Нужно {VIP_WAFFLES} {WAFFLE}, у вас {have}."
+        if error:
+            await interaction.followup.send(embed=style.error(error), ephemeral=True)
+            return
+        # проверка остатка в самом запросе: вафли не уйдут в минус, если их параллельно потратили
+        await db.execute("UPDATE levels SET waffles=waffles-? WHERE guild_id=? AND user_id=? AND waffles>=?",
+                         (VIP_WAFFLES, guild.id, member.id, VIP_WAFFLES))
+        if await db.fetchval("SELECT changes()", (), 0) != 1:
+            await interaction.followup.send(embed=style.error("Недостаточно вафель."), ephemeral=True)
+            return
+        try:
+            await member.add_roles(role, reason="POLARI: VIP за вафли")
+        except discord.HTTPException as exc:
+            await db.execute("UPDATE levels SET waffles=waffles+? WHERE guild_id=? AND user_id=?",
+                             (VIP_WAFFLES, guild.id, member.id))
+            await interaction.followup.send(embed=style.error(f"Роль не выдана, вафли возвращены: {exc}"), ephemeral=True)
+            return
+        expires = (datetime.now(timezone.utc) + timedelta(days=VIP_DAYS)).isoformat(timespec="seconds")
+        await db.log_role_grant(guild.id, member.id, role.id, "add", "waffles", member.id, expires)
+        await interaction.followup.send(embed=style.success(
+            "VIP куплен", f"Роль {role.mention} выдана до {style.ts(expires, 'D')}."), ephemeral=True)
 
 
 class LeaderboardView(discord.ui.View):

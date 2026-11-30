@@ -10,10 +10,10 @@ body.polari {
 }
 body.cs2 {
   --bg: #0c0d10; --bg2: #14161b; --card: #171a20; --line: #262a33; --text: #eceef2; --muted: #9a9fab;
-  --accent: #f5a524; --accent2: #ffcf70; --accent-ink: #1a1102;
+  --accent: #c6f432; --accent2: #e2ff7a; --accent-ink: #111700;
   --display: "Exo 2", sans-serif;
-  --radius: 6px;
-  background: linear-gradient(180deg, #12141a 0, var(--bg) 420px);
+  --radius: 2px;
+  background: radial-gradient(900px 420px at 85% -5%, #c6f43214, transparent 70%), var(--bg);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -49,7 +49,7 @@ body.cs2 .nav a { border-radius: 4px; }
 .nav a:hover { color: var(--text); text-decoration: none; background: var(--bg2); }
 .nav a.on { color: var(--text); background: var(--card); }
 .nav-cs2 { border: 1px solid var(--line); }
-.nav-cs2 span { color: #f5a524; }
+.nav-cs2 span { color: #c6f432; }
 .account { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
 .account img { width: 32px; height: 32px; border-radius: 50%; }
 
@@ -65,6 +65,15 @@ body.cs2 .btn, body.cs2 .ghost { border-radius: 4px; text-transform: uppercase; 
 .sm { padding: 7px 14px; font-size: 13px; }
 .link { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; padding: 0; }
 .danger { color: #ff7b7b !important; }
+
+/* CS 2: тактический стиль — срезанные углы, акцентная полоса */
+body.cs2 .btn, body.cs2 .ghost, body.cs2 .tag { border-radius: 0;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+body.cs2 .btn { background: var(--accent); }
+body.cs2 .card, body.cs2 .forum-row { border-left: 3px solid var(--accent); }
+body.cs2 .nav a { border-radius: 0; text-transform: uppercase; font-size: 13px; letter-spacing: .06em; }
+body.cs2 .nav a.on { background: none; box-shadow: inset 0 -2px 0 var(--accent); }
+body.cs2 .cs-hero h1 { font-size: clamp(36px, 7vw, 84px); line-height: .98; }
 
 /* главная */
 .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; padding: 64px 0 40px; }
@@ -108,13 +117,13 @@ body.cs2 input, body.cs2 textarea { border-radius: 4px; }
 .steps { padding-left: 20px; }
 .steps li { margin-bottom: 8px; }
 .cs2-teaser { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 36px;
-  border-radius: var(--radius); color: #eceef2; border: 1px solid #3a2f1a;
-  background: linear-gradient(120deg, #17140e, #241b0b 60%, #3a2a0d); }
+  border-radius: var(--radius); color: #eceef2; border: 1px solid #2c3a14;
+  background: linear-gradient(120deg, #10130c, #19220b 60%, #26340d); }
 .cs2-teaser:hover { text-decoration: none; transform: translateY(-2px); }
-.cs2-teaser .eyebrow { color: #f5a524; }
+.cs2-teaser .eyebrow { color: #c6f432; }
 .cs2-teaser h2 { font-family: "Exo 2", sans-serif; font-weight: 800; font-style: italic; }
-.cs2-teaser p { color: #c9bfa9; margin: 0; }
-.arrow { font-size: 40px; color: #f5a524; }
+.cs2-teaser p { color: #b9c4a4; margin: 0; }
+.arrow { font-size: 40px; color: #c6f432; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .grid-2 .card h2 { font-size: 20px; }
 .news time, .post time { color: var(--muted); font-size: 13px; }
